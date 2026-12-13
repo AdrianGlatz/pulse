@@ -63,3 +63,18 @@ class World:
             return [0, 0, 0]
 
         return [1, nearest_p_dx / radius, nearest_p_dy / radius]
+
+    def get_predator_spawn(self, organism, min_distance):
+        max_dx = max(organism.x, self.width - 1 - organism.x)
+        max_dy = max(organism.y, self.height - 1 - organism.y)
+
+        if min_distance > max_dx + max_dy:
+            raise ValueError("ERROR:Predator spawn distance exceeds world limits")
+
+        while True:
+            x = int(self.rng.integers(0, self.width))
+            y = int(self.rng.integers(0, self.height))
+            dx = abs(organism.x - x)
+            dy = abs(organism.y - y)
+            if (dx + dy) >= min_distance:
+                return x, y

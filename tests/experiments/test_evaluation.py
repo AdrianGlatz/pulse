@@ -1,6 +1,6 @@
 from experiments.evaluation import Evaluation
 from simulation import create_simulation
-from config import ExperimentConfig, WorldConfig, OrganismConfig
+from config import ExperimentConfig, WorldConfig, OrganismConfig, PredatorConfig
 import pytest
 
 
@@ -14,6 +14,7 @@ def create_test_simulation(initial_food=0, max_energy=100):
             food_refill=0,
         ),
         organism=OrganismConfig(max_energy=max_energy),
+        predator=PredatorConfig(enabled=False),
     )
 
     simulation = create_simulation(config)
@@ -69,8 +70,14 @@ class TestEvaluation:
         results = evaluation.evaluate_multiple_seeds(organism, seeds, steps=10)
 
         assert set(results.keys()) == set(seeds)
-        expected_keys = {"total_reward", "food_count", "death_count", "mean_survival",
-                         "revisit_ratio", "unique_position_ratio"}
+        expected_keys = {
+            "total_reward",
+            "food_count",
+            "death_count",
+            "mean_survival",
+            "revisit_ratio",
+            "unique_position_ratio",
+        }
 
         for result in results.values():
             assert set(result.keys()) == expected_keys
@@ -85,5 +92,3 @@ class TestEvaluation:
 
         revisit_ratio = Evaluation.calculate_revisit_ratio(positions, 3)
         assert revisit_ratio == 0.0
-
-        

@@ -53,5 +53,5 @@ class TestPredator:
         predator.move("down", create_world())
         assert (predator.x, predator.y) == (1, 2)
 
-        predator.reset()
+        predator.reset((1, 1))
         assert (predator.x, predator.y) == (1, 1)

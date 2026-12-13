@@ -7,7 +7,6 @@ from config import PredatorConfig
 class Predator:
     def __init__(self, position, config: PredatorConfig):
         self.x, self.y = position
-        self.start_position = position
         self.config = config
 
     def move(self, direction, world):
@@ -47,7 +46,5 @@ class Predator:
         if action is not None:
             self.move(action, world)
 
-    def reset(self):
-        self.x, self.y = self.start_position
-
-
+    def reset(self, position):
+        self.x, self.y = position

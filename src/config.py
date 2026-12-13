@@ -57,6 +57,7 @@ class PredatorConfig:
     detection_range: int = 6
     move_interval: int = 2
     policy: str = "chase"
+    min_spawn_distance: int = 8
 
 
 @dataclass

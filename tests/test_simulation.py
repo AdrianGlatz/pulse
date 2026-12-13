@@ -1,16 +1,13 @@
 from simulation import create_simulation
-from config import ExperimentConfig, WorldConfig
+from config import ExperimentConfig, WorldConfig, PredatorConfig
 
 
 class TestSimulation:
 
     def test_initialization(self):
         config = ExperimentConfig(
-            world=WorldConfig(
-                width=10,
-                height=8,
-                initial_food=20
-            )
+            world=WorldConfig(width=10, height=8, initial_food=20),
+            predator=PredatorConfig(enabled=False),
         )
 
         simulation = create_simulation(config)
@@ -29,12 +26,8 @@ class TestSimulation:
 
     def test_step(self, monkeypatch):
         config = ExperimentConfig(
-            world=WorldConfig(
-                width=5,
-                height=5,
-                initial_food=0,
-                food_refill=0
-            )
+            world=WorldConfig(width=5, height=5, initial_food=0, food_refill=0),
+            predator=PredatorConfig(enabled=False),
         )
 
         simulation = create_simulation(config)
@@ -43,30 +36,24 @@ class TestSimulation:
         def always_move_right(state, epsilon):
             return 3
 
-        monkeypatch.setattr(
-            organism.brain,
-            "choose_action",
-            always_move_right
-        )
+        monkeypatch.setattr(organism.brain, "choose_action", always_move_right)
         reward = simulation.step()
 
         assert simulation.steps == 1
         assert (organism.x, organism.y) == (3, 2)
-        assert organism.energy == config.organism.max_energy - config.organism.move_energy
+        assert (
+            organism.energy == config.organism.max_energy - config.organism.move_energy
+        )
         assert reward[0] == config.reward.move
         assert len(organism.experience_buffer) == 1
 
-
     def test_food_refill(self):
         config = ExperimentConfig(
-                    world=WorldConfig(
-                        width=5,
-                        height=5,
-                        initial_food=0,
-                        food_refill=3,
-                        food_threshold=0
-                    )
-                )
+            world=WorldConfig(
+                width=5, height=5, initial_food=0, food_refill=3, food_threshold=0
+            ),
+            predator=PredatorConfig(enabled=False),
+        )
 
         simulation = create_simulation(config)
 
@@ -74,52 +61,47 @@ class TestSimulation:
 
         simulation.step(training=False)
 
-        assert len(simulation.world.foods) == config.world.initial_food + config.world.food_refill
+        assert (
+            len(simulation.world.foods)
+            == config.world.initial_food + config.world.food_refill
+        )
 
     def test_auto_reset(self, monkeypatch):
-            config = ExperimentConfig(
-                        world=WorldConfig(
-                            width=5,
-                            height=5,
-                            initial_food=0,
-                            food_refill=0,
-                            food_threshold=0
-                        )
-                    )
-    
-            simulation = create_simulation(config)
-            organism = simulation.organisms[0]
+        config = ExperimentConfig(
+            world=WorldConfig(
+                width=5, height=5, initial_food=0, food_refill=0, food_threshold=0
+            ),
+            predator=PredatorConfig(enabled=False),
+        )
 
-            organism.alive = False
-            organism.energy = 0
-            organism.x = 0
-            organism.y = 0
-    
-            def always_move_right(state, epsilon):
-                return 3
-            
-            monkeypatch.setattr(
-                organism.brain,
-                "choose_action",
-                always_move_right
-            )
-            reward = simulation.step(training=False, auto_reset=True)
+        simulation = create_simulation(config)
+        organism = simulation.organisms[0]
 
-            assert organism.alive is True
-            assert (organism.x, organism.y) == (3, 2)
-            assert organism.energy == config.organism.max_energy - config.organism.move_energy
-            assert reward == [config.reward.move]
-            assert simulation.steps == 1
+        organism.alive = False
+        organism.energy = 0
+        organism.x = 0
+        organism.y = 0
+
+        def always_move_right(state, epsilon):
+            return 3
+
+        monkeypatch.setattr(organism.brain, "choose_action", always_move_right)
+        reward = simulation.step(training=False, auto_reset=True)
+
+        assert organism.alive is True
+        assert (organism.x, organism.y) == (3, 2)
+        assert (
+            organism.energy == config.organism.max_energy - config.organism.move_energy
+        )
+        assert reward == [config.reward.move]
+        assert simulation.steps == 1
 
     def test_evaluation_mode(self, monkeypatch):
         config = ExperimentConfig(
             world=WorldConfig(
-                width=5,
-                height=5,
-                initial_food=0,
-                food_threshold=0,
-                food_refill=0
-            )
+                width=5, height=5, initial_food=0, food_threshold=0, food_refill=0
+            ),
+            predator=PredatorConfig(enabled=False),
         )
 
         simulation = create_simulation(config)
@@ -131,11 +113,7 @@ class TestSimulation:
             received_epsilons.append(epsilon)
             return 3
 
-        monkeypatch.setattr(
-            organism.brain,
-            "choose_action",
-            always_move_right
-        )
+        monkeypatch.setattr(organism.brain, "choose_action", always_move_right)
         rewards = simulation.step(training=False)
 
         assert received_epsilons == [0.0]

@@ -38,7 +38,10 @@ class Simulation:
                 if auto_reset:
                     organism.reset()
                     for predator in self.predators:
-                        predator.reset()
+                        position = self.world.get_predator_spawn(
+                            organism, predator.config.min_spawn_distance
+                        )
+                        predator.reset(position)
                 else:
                     rewards.append(None)
                     continue
@@ -129,11 +132,14 @@ def create_simulation(config: ExperimentConfig):
 
     predator = None
 
-    if config.predator is not None and config.predator.enabled:
-        predator = Predator((0, 0), config.predator)
-
     organism = Organism(
         position, config.organism, config.dqn, config.reward, config.sleep
     )
+
+    if config.predator is not None and config.predator.enabled:
+        predator_position = world.get_predator_spawn(
+            organism, config.predator.min_spawn_distance
+        )
+        predator = Predator(predator_position, config.predator)
 
     return Simulation(world, [organism], config, predator=predator)

@@ -78,3 +78,12 @@ class World:
             dy = abs(organism.y - y)
             if (dx + dy) >= min_distance:
                 return x, y
+
+    def get_sound_intensity(self, organism):
+        sound_intensity = 0.0
+
+        for predator in self.predators:
+            distance = predator.distance_to(organism)
+            sound_intensity += predator.config.sound_intensity / (1 + distance)
+
+        return sound_intensity

@@ -47,8 +47,13 @@ class RewardConfig:
 @dataclass
 class SleepConfig:
     enabled: bool = True
-    wake_duration: int = 100
-    sleep_duration: int = 20
+    wake_duration: int = 65
+    sleep_duration: int = 35
+
+    sensitivity: float = 0.6
+    wake_up_threshold: float = 0.15
+    sensitivity_energy_cost: float = 0.5
+    wake_up_cooldown: int = 5
 
 
 @dataclass
@@ -58,6 +63,7 @@ class PredatorConfig:
     move_interval: int = 2
     policy: str = "chase"
     min_spawn_distance: int = 8
+    sound_intensity: float = 1.0
 
 
 @dataclass

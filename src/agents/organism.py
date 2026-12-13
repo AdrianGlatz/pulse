@@ -37,7 +37,9 @@ class Organism:
         self.experience_buffer = deque(maxlen=dqn_config.replay_capacity)
         self.action_history = deque(maxlen=config.memory_length)
         self.sleeping = False
-        self.phase_steps = 0
+        self.wake_steps = 0
+        self.sleep_steps = 0
+        self.wake_cooldown = 0
 
     def move(self, direction, world):
         if not self.alive or self.energy <= 0:
@@ -117,8 +119,10 @@ class Organism:
         self.energy = self.config.max_energy
         self.alive = True
         self.action_history.clear()
-        self.phase_steps = 0
+        self.wake_steps = 0
+        self.sleep_steps = 0
         self.sleeping = False
+        self.wake_cooldown = 0
 
     def encode_action_history(self):
         missing_actions = self.config.memory_length - len(self.action_history)
@@ -138,17 +142,54 @@ class Organism:
             )
             self.brain.train_batch(batch, gamma)
 
-    def update_sleep_state(self):
+    def update_sleep_state(self, world):
         if not self.sleep_config.enabled:
             return
 
-        self.phase_steps += 1
+        self.wake_steps += 1
 
-        if self.sleeping:
-            if self.phase_steps >= self.sleep_config.sleep_duration:
-                self.sleeping = False
-                self.phase_steps = 0
-        else:
-            if self.phase_steps >= self.sleep_config.wake_duration:
+        if self.wake_cooldown > 0:
+            self.wake_cooldown -= 1
+
+        if (
+            self.wake_steps >= self.sleep_config.wake_duration
+            and self.wake_cooldown == 0
+        ):
+            perceived_sound = (
+                world.get_sound_intensity(self) * self.sleep_config.sensitivity
+            )
+
+            if perceived_sound < self.sleep_config.wake_up_threshold:
                 self.sleeping = True
-                self.phase_steps = 0
+
+    def wake_up(self):
+        self.sleeping = False
+
+        if self.sleep_steps >= self.sleep_config.sleep_duration:
+            self.wake_steps = 0
+            self.sleep_steps = 0
+            self.wake_cooldown = 0
+        else:
+            self.wake_cooldown = self.sleep_config.wake_up_cooldown
+
+    def sleep_step(self, world):
+        self.sleep_steps += 1
+        self.energy -= (
+            self.sleep_config.sensitivity_energy_cost * self.sleep_config.sensitivity
+        )
+
+        if self.energy <= 0:
+            self.alive = False
+            return self.reward_config.death
+
+        perceived_sound = (
+            world.get_sound_intensity(self) * self.sleep_config.sensitivity
+        )
+
+        if (
+            perceived_sound >= self.sleep_config.wake_up_threshold
+            or self.sleep_steps >= self.sleep_config.sleep_duration
+        ):
+            self.wake_up()
+
+        return 0.0

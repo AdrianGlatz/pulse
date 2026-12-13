@@ -32,6 +32,7 @@ class Simulation:
 
         rewards = []
         pending_experiences = {}
+        was_sleeping = {}
 
         for i, organism in enumerate(self.organisms):
             if not organism.alive:
@@ -46,8 +47,9 @@ class Simulation:
                     rewards.append(None)
                     continue
 
-            if organism.sleeping:
-                reward = 0.0
+            was_sleeping[i] = organism.sleeping
+            if was_sleeping[i]:
+                reward = organism.sleep_step(self.world)
             else:
                 state, action, reward = organism.thoughtful_move(
                     self.world, organism.range, epsilon
@@ -107,8 +109,8 @@ class Simulation:
                 if organism.alive or i in pending_experiences:
                     organism.learn(self.config.dqn.gamma)
 
-            if organism.alive:
-                organism.update_sleep_state()
+            if organism.alive and not was_sleeping[i]:
+                organism.update_sleep_state(self.world)
 
         self.steps += 1
         return rewards

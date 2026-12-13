@@ -49,3 +49,5 @@ class Predator:
 
     def reset(self):
         self.x, self.y = self.start_position
+
+

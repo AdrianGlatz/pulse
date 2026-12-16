@@ -37,12 +37,7 @@ class Simulation:
         for i, organism in enumerate(self.organisms):
             if not organism.alive:
                 if auto_reset:
-                    organism.reset()
-                    for predator in self.predators:
-                        position = self.world.get_predator_spawn(
-                            organism, predator.config.min_spawn_distance
-                        )
-                        predator.reset(position)
+                    self.reset_episode(organism)
                 else:
                     rewards.append(None)
                     continue
@@ -121,6 +116,11 @@ class Simulation:
                 if predator.x == organism.x and predator.y == organism.y:
                     return True
         return False
+
+    def reset_episode(self, organism):
+        organism.reset()
+        for predator in self.predators:
+            predator.respawn(organism, self.world)
 
 
 def create_simulation(config: ExperimentConfig):

@@ -1,9 +1,10 @@
 import random
 import numpy as np
 import torch
+from dataclasses import replace
 
 from agents.organism import Organism
-from simulation import Simulation
+from simulation import Simulation, create_simulation
 from environment.world import World
 
 
@@ -19,7 +20,7 @@ class Evaluation:
         agent = simulation.organisms[0]
 
         if not agent.alive:
-            agent.reset()
+            simulation.reset_episode(agent)
 
         total_reward = 0
         food_count = 0
@@ -67,11 +68,13 @@ class Evaluation:
             food_count += episode["food_count"]
             elapsed_steps += episode["steps"]
             weighted_revisit_sum += episode["revisit_ratio"] * episode["steps"]
-            total_positions += episode["steps"] + 1
-            weighted_unique_sum += episode["unique_position_ratio"] * total_positions
+            episode_positions = episode["steps"] + 1
+            total_positions += episode_positions
+            weighted_unique_sum += episode["unique_position_ratio"] * episode_positions
 
             if episode["died"]:
                 death_count += 1
+                episode_positions = 0
                 survival_times.append(episode["steps"])
 
         mean_survival = float(np.mean(survival_times)) if survival_times else None
@@ -102,26 +105,15 @@ class Evaluation:
 
         try:
             for seed in seeds:
-                random.seed(seed)
+                config_copie = replace(self.simulation.config, seed=seed)
                 np.random.seed(seed)
-                torch.manual_seed(seed)
+                simulation = create_simulation(config_copie)
+                agent = simulation.organisms[0]
 
-                world = World(self.simulation.config.world, seed=seed)
-                world.generate_food(self.simulation.config.world.initial_food)
-
-                agent = Organism(
-                    organism.start_position,
-                    self.simulation.config.organism,
-                    self.simulation.config.dqn,
-                    self.simulation.config.reward,
-                    self.simulation.config.sleep,
-                )
                 agent.brain.load_state_dict(organism.brain.state_dict())
                 agent.brain.eval()
 
-                test_simulation = Simulation(world, [agent], self.simulation.config)
-
-                results[seed] = self.evaluate_agent(test_simulation, steps)
+                results[seed] = self.evaluate_agent(simulation, steps)
 
             return results
 

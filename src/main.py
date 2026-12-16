@@ -6,13 +6,9 @@ import visualisation
 def main():
     config = ExperimentConfig()
     simulation = create_simulation(config)
-
-    for step in range(config.training_steps):
-        simulation.step()
-
-        if (step + 1) % 1_000 == 0:
-            print(f"Training: {step + 1} steps")
-
+    brain = simulation.organisms[0].brain
+    brain.load("results/dqn_seed_123.pt")
+    brain.eval()
     visualisation.visualize_world(simulation)
 
 

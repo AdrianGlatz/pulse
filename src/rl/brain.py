@@ -67,3 +67,9 @@ class Brain(nn.Module):
             self.target_network.load_state_dict(self.online_network.state_dict())
 
         return loss.item()
+
+    def save(self, path):
+        torch.save(self.state_dict(), path)
+
+    def load(self, path):
+        self.load_state_dict(torch.load(path, weights_only=True, map_location="cpu"))

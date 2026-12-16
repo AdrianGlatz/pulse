@@ -46,7 +46,7 @@ class RewardConfig:
 
 @dataclass
 class SleepConfig:
-    enabled: bool = True
+    enabled: bool = False
     wake_duration: int = 65
     sleep_duration: int = 35
 

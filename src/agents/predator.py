@@ -50,7 +50,5 @@ class Predator:
         self.x, self.y = position
 
     def respawn(self, organism, world):
-        position = world.get_predator_spawn(
-            organism, self.config.min_spawn_distance
-        )
+        position = world.get_predator_spawn(organism, self.config.min_spawn_distance)
         self.reset(position)

@@ -57,12 +57,15 @@ def run_experiment(training_seed):
                   f" | Average revisit: {average_revisit:.3f} | Average unique: {average_unique:.3f}")
 
     output_path = Path(f"results/dqn_seed_{training_seed}.csv")
+    checkpoint_path = output_path.with_suffix(".pt")
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     with output_path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=["step", "food", "revisit", "unique"])
         writer.writeheader()
         writer.writerows(history)
+
+    agent.brain.save(checkpoint_path)
 
     results_after = evaluation.evaluate_multiple_seeds(agent, seeds)
     print_results("AFTER TRAINING", results_after)

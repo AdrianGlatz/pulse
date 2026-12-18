@@ -24,6 +24,7 @@ class Organism:
         self.x, self.y = position
         self.start_position = position
         self.energy = config.max_energy
+        self.food_eaten = 0
         self.alive = True
 
         self.range = config.perception_radius
@@ -61,6 +62,7 @@ class Organism:
                 )
                 world.foods.remove((self.x, self.y))
                 reward = self.reward_config.food
+                self.food_eaten += 1
             else:
                 reward = self.reward_config.move
 
@@ -117,7 +119,9 @@ class Organism:
         self.y = self.start_position[1]
 
         self.energy = self.config.max_energy
+        self.food_eaten = 0
         self.alive = True
+
         self.action_history.clear()
         self.wake_steps = 0
         self.sleep_steps = 0

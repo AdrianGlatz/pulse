@@ -23,7 +23,7 @@ class Evaluation:
             simulation.reset_episode(agent)
 
         total_reward = 0
-        food_count = 0
+        before_food_count = agent.food_eaten
         steps = 0
         positions = [(agent.x, agent.y)]
 
@@ -34,11 +34,9 @@ class Evaluation:
             steps += 1
             positions.append((agent.x, agent.y))
 
-            if reward == simulation.config.reward.food:
-                food_count += 1
-
         unique_position_ratio = self.calculate_unique_position_ratio(positions)
         revisit_ratio = self.calculate_revisit_ratio(positions)
+        food_count = agent.food_eaten - before_food_count
 
         return {
             "total_reward": total_reward,
